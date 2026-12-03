@@ -16,14 +16,14 @@ const features = [
   {
     icon: FiVideo,
     title: 'Lecture Recordings',
-    description: 'Record lectures on the mobile app and get automatic AI transcriptions. Access your recordings anywhere.',
+    description: 'Record lectures on the mobile app, add photos of the board, and listen back any time. Share recordings with classmates.',
     bg: 'bg-accent/10',
     color: 'text-accent',
   },
   {
     icon: FiCpu,
-    title: 'AI Study Assistant',
-    description: 'Chat with an AI assistant about your lectures, get summaries, quizzes, and instant answers to your study questions.',
+    title: 'My Grades',
+    description: 'Set a goal for each semester, pick your courses and grades, and see your CGPA grow. Plan the next semester from your results.',
     bg: 'bg-primary/10',
     color: 'text-primary',
   },
@@ -53,14 +53,14 @@ const features = [
 const steps = [
   { step: 1, icon: FiUserPlus, title: 'Create Account', description: 'Sign up with your email and set up your student profile' },
   { step: 2, icon: FiBook, title: 'Select Your School', description: 'Choose your university, faculty, department, and level' },
-  { step: 3, icon: FiTrendingUp, title: 'Browse & Study', description: 'Access past questions, AI chat, and study resources' },
-  { step: 4, icon: FiAward, title: 'Ace Your Exams', description: 'Practice with real questions and AI-powered study tools' },
+  { step: 3, icon: FiTrendingUp, title: 'Browse & Study', description: 'Access past questions, lectures and study resources' },
+  { step: 4, icon: FiAward, title: 'Ace Your Exams', description: 'Practice with real past questions and track your progress' },
 ];
 
 const stats = [
-  { value: '5+', label: 'Universities' },
-  { value: '10,000+', label: 'Past Questions' },
-  { value: 'AI-Powered', label: 'Transcription' },
+  { value: 'OAU', label: 'Faculty of Science' },
+  { value: '9', label: 'Departments' },
+  { value: 'Part 1-4', label: 'Every level' },
   { value: 'Free', label: 'To Sign Up' },
 ];
 
@@ -116,7 +116,7 @@ export default function Home() {
               </h1>
 
               <p className="text-lg md:text-xl text-gray-300 mb-8 max-w-xl mx-auto lg:mx-0">
-                Access past questions, record lectures with AI transcription, chat with an AI study assistant, and collaborate in study groups — all in one platform.
+                Access past questions, record and share lectures, track your grades, and collaborate in study groups — all in one platform.
               </p>
 
               {user ? (

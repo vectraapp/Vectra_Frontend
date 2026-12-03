@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiBook, FiSearch, FiVideo, FiCpu, FiUsers, FiShare2,
@@ -40,7 +40,7 @@ export default function DashboardLayout({ children }) {
 
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(path + '/');
 
-  const NavLink = ({ item }) => (
+  const navLink = (item) => (
     <Link
       to={item.path}
       onClick={() => setSidebarOpen(false)}
@@ -56,7 +56,7 @@ export default function DashboardLayout({ children }) {
     </Link>
   );
 
-  const Sidebar = () => (
+  const sidebar = (
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className="px-6 py-5 border-b border-gray-100">
@@ -81,25 +81,25 @@ export default function DashboardLayout({ children }) {
 
       {/* Nav */}
       <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => <NavLink key={item.path} item={item} />)}
+        {NAV_ITEMS.map((item) => <Fragment key={item.path}>{navLink(item)}</Fragment>)}
 
         {isAdmin && (
           <>
             <div className="pt-4 pb-1 px-4">
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Admin</p>
             </div>
-            <NavLink item={{ path: '/admin', icon: FiGrid, label: 'Dashboard' }} />
-            <NavLink item={{ path: '/admin/users', icon: FiUsers, label: 'Users' }} />
-            <NavLink item={{ path: '/admin/questions', icon: FiShield, label: 'Questions' }} />
-            <NavLink item={{ path: '/admin/uploads', icon: FiUpload, label: 'Uploads' }} />
-            <NavLink item={{ path: '/admin/analytics', icon: FiBarChart2, label: 'Analytics' }} />
+            {navLink({ path: '/admin', icon: FiGrid, label: 'Dashboard' })}
+            {navLink({ path: '/admin/users', icon: FiUsers, label: 'Users' })}
+            {navLink({ path: '/admin/questions', icon: FiShield, label: 'Questions' })}
+            {navLink({ path: '/admin/uploads', icon: FiUpload, label: 'Uploads' })}
+            {navLink({ path: '/admin/analytics', icon: FiBarChart2, label: 'Analytics' })}
           </>
         )}
       </nav>
 
       {/* Bottom */}
       <div className="px-4 py-4 border-t border-gray-100 space-y-1">
-        {BOTTOM_ITEMS.map((item) => <NavLink key={item.path} item={item} />)}
+        {BOTTOM_ITEMS.map((item) => <Fragment key={item.path}>{navLink(item)}</Fragment>)}
         <button
           onClick={handleLogout}
           className="flex items-center gap-3 px-4 py-3 rounded-xl w-full text-left text-sm font-medium text-red-500 hover:bg-red-50 transition-all"
@@ -115,7 +115,7 @@ export default function DashboardLayout({ children }) {
     <div className="flex h-screen bg-neutral-light overflow-hidden">
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-gray-100 flex-shrink-0">
-        <Sidebar />
+        {sidebar}
       </aside>
 
       {/* Mobile sidebar overlay */}
@@ -129,7 +129,7 @@ export default function DashboardLayout({ children }) {
             >
               <FiX size={20} />
             </button>
-            <Sidebar />
+            {sidebar}
           </aside>
         </div>
       )}

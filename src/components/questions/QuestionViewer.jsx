@@ -13,6 +13,33 @@ const QuestionViewer = ({ question, onClose }) => {
 
   const images = question?.images || [question?.imageUrl];
 
+
+  const handleImageLoad = () => {
+    setLoading(false);
+  };
+
+  const handlePrevious = useCallback(() => {
+    setCurrentPage((prev) => (prev > 0 ? prev - 1 : prev));
+    setLoading(true);
+  }, []);
+
+  const handleNext = useCallback(() => {
+    setCurrentPage((prev) => (prev < images.length - 1 ? prev + 1 : prev));
+    setLoading(true);
+  }, [images.length]);
+
+  const handleZoomIn = useCallback(() => {
+    setZoom((prev) => Math.min(prev + 0.25, 3));
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    setZoom((prev) => Math.max(prev - 0.25, 0.5));
+  }, []);
+
+  const handleResetZoom = () => {
+    setZoom(1);
+  };
+
   useEffect(() => {
     enableScreenshotPrevention();
 
@@ -30,33 +57,7 @@ const QuestionViewer = ({ question, onClose }) => {
       disableScreenshotPrevention();
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [currentPage]);
-
-  const handleImageLoad = () => {
-    setLoading(false);
-  };
-
-  const handlePrevious = useCallback(() => {
-    setCurrentPage((prev) => (prev > 0 ? prev - 1 : prev));
-    setLoading(true);
-  }, []);
-
-  const handleNext = useCallback(() => {
-    setCurrentPage((prev) => (prev < images.length - 1 ? prev + 1 : prev));
-    setLoading(true);
-  }, [images.length]);
-
-  const handleZoomIn = () => {
-    setZoom((prev) => Math.min(prev + 0.25, 3));
-  };
-
-  const handleZoomOut = () => {
-    setZoom((prev) => Math.max(prev - 0.25, 0.5));
-  };
-
-  const handleResetZoom = () => {
-    setZoom(1);
-  };
+  }, [currentPage, onClose, handlePrevious, handleNext, handleZoomIn, handleZoomOut]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
