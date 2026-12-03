@@ -33,6 +33,7 @@ export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleLogout = async () => {
+    if (!window.confirm('Sign out of Vectra?')) return;
     await logout();
     toast.success('Logged out');
     navigate('/login');
