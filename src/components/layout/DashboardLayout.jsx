@@ -4,7 +4,7 @@ import {
   FiBook, FiSearch, FiVideo, FiCpu, FiUsers, FiShare2,
   FiUpload, FiUser, FiSettings, FiLogOut, FiMenu, FiX,
   FiGrid, FiChevronRight, FiShield, FiZap, FiBookmark,
-  FiDownload, FiBarChart2,
+  FiBarChart2,
 } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'react-toastify';
@@ -19,7 +19,6 @@ const NAV_ITEMS = [
   { path: '/uploads', icon: FiUpload, label: 'My Uploads' },
   { path: '/streaks', icon: FiZap, label: 'Study Streaks' },
   { path: '/bookmarks', icon: FiBookmark, label: 'Bookmarks' },
-  { path: '/downloads', icon: FiDownload, label: 'Downloads' },
 ];
 
 const BOTTOM_ITEMS = [

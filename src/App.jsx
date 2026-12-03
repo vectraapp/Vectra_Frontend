@@ -33,7 +33,6 @@ import Analytics from './pages/admin/Analytics';
 // Extra features
 import StudyStreaks from './pages/StudyStreaks';
 import Bookmarks from './pages/Bookmarks';
-import Downloads from './pages/Downloads';
 import RepeatedQuestions from './pages/RepeatedQuestions';
 
 // Legal
@@ -42,6 +41,7 @@ import Privacy from './pages/legal/Privacy';
 
 // Auth flows
 import ResetPassword from './pages/ResetPassword';
+import AuthCallback from './pages/AuthCallback';
 
 const Spinner = () => (
   <div className="min-h-screen flex items-center justify-center bg-neutral-light">
@@ -76,6 +76,7 @@ function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
       <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
       <Route path="/legal/terms" element={<Terms />} />
       <Route path="/legal/privacy" element={<Privacy />} />
 
@@ -99,7 +100,6 @@ function AppRoutes() {
       {/* Extra features */}
       <Route path="/streaks" element={<ProtectedRoute><StudyStreaks /></ProtectedRoute>} />
       <Route path="/bookmarks" element={<ProtectedRoute><Bookmarks /></ProtectedRoute>} />
-      <Route path="/downloads" element={<ProtectedRoute><Downloads /></ProtectedRoute>} />
       <Route path="/course/:courseCode/analysis" element={<ProtectedRoute><RepeatedQuestions /></ProtectedRoute>} />
 
       {/* Admin */}

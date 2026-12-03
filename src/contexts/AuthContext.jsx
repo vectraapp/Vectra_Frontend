@@ -1,8 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { authAPI } from '../services/api';
-import { MOCK_USER, MOCK_ADMIN, delay } from '../services/mockData';
-
-const IS_MOCK = import.meta.env.VITE_MOCK === 'true';
 
 const AuthContext = createContext(null);
 
@@ -12,24 +9,62 @@ export const useAuth = () => {
   return ctx;
 };
 
+// Normalize user object from backend into a consistent shape
+function normalizeUser(userData) {
+  if (!userData) return null;
+  const profile = userData.profile || {};
+  return {
+    ...userData,
+    onboardingCompleted: profile.onboarding_completed || false,
+    role: profile.role || userData.role || 'user',
+  };
+}
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // On mount: restore session from localStorage, or handle OAuth callback hash
   useEffect(() => {
-    if (IS_MOCK) {
-      const stored = localStorage.getItem('mock_user');
-      if (stored) setUser(JSON.parse(stored));
-      setLoading(false);
-      return;
+
+    // Check for OAuth callback tokens in URL hash (#access_token=...&type=...)
+    const hash = window.location.hash.substring(1);
+    if (hash.includes('access_token') && hash.includes('type=')) {
+      const params = new URLSearchParams(hash);
+      const accessToken = params.get('access_token');
+      const refreshToken = params.get('refresh_token');
+      const type = params.get('type');
+
+      // Only handle provider callbacks (not password recovery — that's handled by ResetPassword page)
+      if (accessToken && type !== 'recovery') {
+        localStorage.setItem('token', accessToken);
+        if (refreshToken) localStorage.setItem('refresh_token', refreshToken);
+        // Clear hash from URL
+        window.history.replaceState(null, '', window.location.pathname);
+        authAPI.me()
+          .then((res) => {
+            const u = normalizeUser(res.data?.data?.user || res.data?.data || null);
+            setUser(u);
+          })
+          .catch(() => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('refresh_token');
+          })
+          .finally(() => setLoading(false));
+        return;
+      }
     }
+
     const token = localStorage.getItem('token');
     if (token) {
       authAPI.me()
-        .then((res) => setUser(res.data?.data || res.data?.user || null))
+        .then((res) => {
+          const u = normalizeUser(res.data?.data?.user || res.data?.data || null);
+          setUser(u);
+        })
         .catch(() => {
           localStorage.removeItem('token');
-          localStorage.removeItem('user');
+          localStorage.removeItem('refresh_token');
         })
         .finally(() => setLoading(false));
     } else {
@@ -38,55 +73,66 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const signup = async ({ fullName, email, password }) => {
-    if (IS_MOCK) {
-      await delay(600);
-      const u = { ...MOCK_USER, email, profile: { ...MOCK_USER.profile, display_name: fullName, email } };
-      localStorage.setItem('mock_user', JSON.stringify(u));
-      setUser(u);
-      return u;
+    const res = await authAPI.signup({
+      email,
+      password,
+      displayName: fullName,
+      termsAccepted: true,
+    });
+    const payload = res.data?.data;
+    localStorage.setItem('token', payload.session.access_token);
+    if (payload.session.refresh_token) {
+      localStorage.setItem('refresh_token', payload.session.refresh_token);
     }
-    const res = await authAPI.signup({ fullName, email, password });
-    const payload = res.data?.data || res.data;
-    localStorage.setItem('token', payload.token);
-    localStorage.setItem('user', JSON.stringify(payload.user));
-    setUser(payload.user);
-    return payload.user;
+    const u = normalizeUser(payload.user);
+    setUser(u);
+    return u;
+  };
+
+  // Verify OTP after signup — returns session
+  const verifyOtp = async (email, token) => {
+    const res = await authAPI.verifyOtp({ email, token });
+    const payload = res.data?.data;
+    localStorage.setItem('token', payload.session.access_token);
+    if (payload.session.refresh_token) {
+      localStorage.setItem('refresh_token', payload.session.refresh_token);
+    }
+    const u = normalizeUser(payload.user);
+    setUser(u);
+    return u;
   };
 
   const login = async (email, password) => {
-    if (IS_MOCK) {
-      await delay(600);
-      // admin@vectra.app → admin, anything else → student
-      const u = email === 'admin@vectra.app' ? MOCK_ADMIN : { ...MOCK_USER, email, profile: { ...MOCK_USER.profile, email } };
-      localStorage.setItem('mock_user', JSON.stringify(u));
-      setUser(u);
-      return u;
-    }
     const res = await authAPI.signin({ email, password });
-    const payload = res.data?.data || res.data;
-    localStorage.setItem('token', payload.token);
-    localStorage.setItem('user', JSON.stringify(payload.user));
-    setUser(payload.user);
-    return payload.user;
+    const payload = res.data?.data;
+    localStorage.setItem('token', payload.session.access_token);
+    if (payload.session.refresh_token) {
+      localStorage.setItem('refresh_token', payload.session.refresh_token);
+    }
+    const u = normalizeUser(payload.user);
+    setUser(u);
+    return u;
+  };
+
+  // Google sign-in — redirects the browser to Google
+  const googleLogin = async () => {
+    const redirectUrl = `${window.location.origin}/auth/callback`;
+    const res = await authAPI.googleSignIn(redirectUrl);
+    const url = res.data?.data?.url;
+    if (url) window.location.href = url;
   };
 
   const logout = async () => {
-    if (IS_MOCK) {
-      localStorage.removeItem('mock_user');
-      setUser(null);
-      return;
-    }
     try { await authAPI.signout(); } catch { /* ignore */ }
     localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    localStorage.removeItem('refresh_token');
     setUser(null);
   };
 
   const refreshUser = async () => {
-    if (IS_MOCK) return user;
     try {
       const res = await authAPI.me();
-      const u = res.data?.data || res.data?.user || null;
+      const u = normalizeUser(res.data?.data?.user || res.data?.data || null);
       setUser(u);
       return u;
     } catch { return user; }
@@ -96,7 +142,10 @@ export const AuthProvider = ({ children }) => {
     user?.profile?.role === 'admin' || user?.profile?.role === 'super_admin';
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout, refreshUser, isAuthenticated: !!user, isAdmin }}>
+    <AuthContext.Provider value={{
+      user, loading, login, signup, verifyOtp, googleLogin, logout, refreshUser,
+      isAuthenticated: !!user, isAdmin,
+    }}>
       {children}
     </AuthContext.Provider>
   );

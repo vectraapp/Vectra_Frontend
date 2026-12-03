@@ -83,19 +83,19 @@ export default function AdminUploads() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-2">
-                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${u.uploadType === 'textbook' ? 'bg-accent/10 text-accent' : 'bg-primary/10 text-primary'}`}>
-                        {u.uploadType || 'Upload'}
+                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${u.upload_type === 'textbook' ? 'bg-accent/10 text-accent' : 'bg-primary/10 text-primary'}`}>
+                        {u.upload_type || 'Upload'}
                       </span>
-                      {u.courseCode && <span className="text-xs text-gray-500 font-medium">{u.courseCode}</span>}
+                      {u.course_code && <span className="text-xs text-gray-500 font-medium">{u.course_code}</span>}
                     </div>
-                    <p className="text-sm font-semibold text-gray-800">{u.title || 'Untitled'}</p>
+                    <p className="text-sm font-semibold text-gray-800">{u.title || u.course_name || 'Untitled'}</p>
                     {u.description && <p className="text-xs text-gray-500 mt-1 line-clamp-2">{u.description}</p>}
-                    {u.fileUrl && (
-                      <a href={u.fileUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2">
+                    {u.file_url && (
+                      <a href={u.file_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2">
                         <FiExternalLink size={12} /> View file
                       </a>
                     )}
-                    {u.uploadedBy && <p className="text-xs text-gray-400 mt-1">By: {u.uploadedBy}</p>}
+                    {u.user_email && <p className="text-xs text-gray-400 mt-1">By: {u.user_email}</p>}
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button onClick={() => handleApprove(u.id)} disabled={actionId === u.id} className="flex items-center gap-1.5 px-3 py-2 bg-green-50 text-green-700 rounded-xl text-sm font-semibold hover:bg-green-100 disabled:opacity-50">
